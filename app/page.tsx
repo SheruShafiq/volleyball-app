@@ -148,7 +148,7 @@ const initialPlayers: Player[] = [
 const initialFixtures: Fixture[] = [
   {
     id: 1,
-    opponent: "Coastal Kings",
+    opponent: "BF-Baddies",
     date: "2026-09-12",
     time: "19:30",
     venue: "Sporthallen Zuid · Court 2",
@@ -156,7 +156,7 @@ const initialFixtures: Fixture[] = [
   },
   {
     id: 2,
-    opponent: "Amsterdam Aces",
+    opponent: "East",
     date: "2026-09-16",
     time: "20:00",
     venue: "De Pijp Sports Centre",
@@ -164,7 +164,7 @@ const initialFixtures: Fixture[] = [
   },
   {
     id: 3,
-    opponent: "Northside VC",
+    opponent: "Ayesha :(",
     date: "2026-09-20",
     time: "14:00",
     venue: "Sporthallen Zuid · Court 1",
@@ -378,7 +378,7 @@ export default function Home() {
         </div>
         <div className="fixture-info">
           <strong>
-            Thunder VC <span>vs</span> {f.opponent}
+            Islamabadies <span>vs</span> {f.opponent}
           </strong>
           <p>
             {f.time} <span>·</span> {f.venue}
@@ -422,7 +422,7 @@ export default function Home() {
           <div className="team-account">
             <span className="account-avatar">TV</span>
             <div>
-              <strong>Thunder VC</strong>
+              <strong>Islamabadies</strong>
               <span>Team workspace</span>
             </div>
             <Badge>2026 / 27</Badge>
@@ -477,7 +477,7 @@ export default function Home() {
                 <div className="match-teams">
                   <div>
                     <TeamMark />
-                    <h2>Thunder VC</h2>
+                    <h2>Islamabadies</h2>
                     <span>HOME TEAM</span>
                   </div>
                   <div className="versus">
@@ -887,7 +887,7 @@ export default function Home() {
                     <TeamMark opponent={team === 1} />
                     <h2>
                       {team === 0
-                        ? "Thunder VC"
+                        ? "Islamabadies"
                         : (next?.opponent ?? "Visitors")}
                     </h2>
                     <div className={`big-score score-${team}`}>
@@ -911,7 +911,7 @@ export default function Home() {
                 <h2 className="winner">
                   <Trophy />
                   {match.winner === 0
-                    ? "Thunder VC"
+                    ? "Islamabadies"
                     : (next?.opponent ?? "Visitors")}{" "}
                   wins {Math.max(...match.sets)}–{Math.min(...match.sets)}!
                 </h2>
@@ -980,7 +980,7 @@ export default function Home() {
         <DialogContent>
           <DialogTitle>Add a fixture</DialogTitle>
           <DialogDescription>
-            Plan the next match for Thunder VC.
+            Plan the next match for Islamabadies.
           </DialogDescription>
           <form
             className="form-stack"
