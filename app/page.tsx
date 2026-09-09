@@ -21,6 +21,7 @@ import {
   Zap,
   Play,
   Target,
+  SlidersHorizontal,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -41,8 +42,18 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import { awardPoint, freshMatch, type Match } from "./lib/match";
-const Court = lazy(() => import("./court"));
+import {
+  awardPoint,
+  freshMatch,
+  defaultRules,
+  rulesSummary,
+  targetFor,
+  type Match,
+  type MatchRules,
+} from "./lib/match";
+import MatchRulesDialog from "./match-rules";
+import DrillVisualization, { DrillDiagram } from "./drill-visualization";
+const Formation = lazy(() => import("./formation"));
 type Fixture = {
   id: number;
   opponent: string;
@@ -294,9 +305,17 @@ export default function Home() {
     (typeof drills)[number] | null
   >(null);
   const [activePlayer, setActivePlayer] = useState<Player | null>(null);
-  const [rotation, setRotation] = useState(0);
   const [filter, setFilter] = useState("All skills");
   const [resetOpen, setResetOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [nextRules, setNextRules] = useSaved<MatchRules>(
+    "rally-match-rules",
+    defaultRules,
+  );
+  const activeRules = match.rules ?? defaultRules;
+  const matchInProgress =
+    match.points.some((p) => p > 0) || match.history.length > 0;
+
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add(
@@ -383,10 +402,13 @@ export default function Home() {
       <Toaster position="top-center" />
       <Tabs value={tab} onValueChange={setTab} className="app-tabs">
         <header className="topbar">
-          <Link className="brand" href="/" aria-label="Rally home">
+          <Link className="brand" href="/" aria-label="Metanoia by Sheru home">
             <Volleyball />
-            <span>
-              rally<span className="brand-dot">.</span>
+            <span className="brand-lockup">
+              <span className="brand-name">
+                metanoia<span className="brand-dot">.</span>
+              </span>
+              <span className="brand-byline">by Sheru</span>
             </span>
           </Link>
           <TabsList className="desktop-nav" variant="line">
@@ -459,7 +481,7 @@ export default function Home() {
                     <span>HOME TEAM</span>
                   </div>
                   <div className="versus">
-                    VS<span>BEST OF 5</span>
+                    VS<span>BEST OF {nextRules.setsToWin * 2 - 1}</span>
                   </div>
                   <div>
                     <TeamMark opponent />
@@ -647,28 +669,13 @@ export default function Home() {
               </div>
               {sorted.map(fixtureRow)}
             </section>
-            <section className="rotation-panel panel reveal">
-              <div>
-                <Badge>GAME PLAN</Badge>
-                <h2>Find your formation.</h2>
-                <p>
-                  Explore the court and practice a clockwise rotation. Your
-                  starting six moves as one.
-                </p>
-                <button
-                  className="button dark"
-                  onClick={() => setRotation((rotation + 1) % 6)}
-                >
-                  <RotateCcw size={16} />
-                  Rotate · {rotation + 1} / 6
-                </button>
-              </div>
-              <Suspense
-                fallback={<div className="court-canvas">Loading court…</div>}
-              >
-                <Court rotation={rotation} />
-              </Suspense>
-            </section>
+            <Suspense
+              fallback={
+                <div className="panel court-canvas">Loading formation…</div>
+              }
+            >
+              <Formation />
+            </Suspense>
           </TabsContent>
           <TabsContent value="team">
             <div className="section-heading reveal">
@@ -817,7 +824,7 @@ export default function Home() {
                     onClick={() => setActiveDrill(d)}
                   >
                     <div className={`drill-art ${d.color}`}>
-                      <d.icon size={68} strokeWidth={1.25} />
+                      <DrillDiagram skill={d.skill} preview />
                       <span className="drill-number">0{d.id}</span>
                       {completed.includes(d.id) && (
                         <Badge>
@@ -851,8 +858,28 @@ export default function Home() {
                     : "LIVE SCOREKEEPER"}
                 </Badge>
                 <span>
-                  Set {Math.min(5, match.history.length + 1)} · Best of 5
+                  Set{" "}
+                  {Math.min(
+                    activeRules.setsToWin * 2 - 1,
+                    match.history.length + 1,
+                  )}{" "}
+                  · Best of {activeRules.setsToWin * 2 - 1}
                 </span>
+              </div>
+              <div className="score-rules-bar">
+                <span>
+                  Playing to {targetFor(match)} · Win by {activeRules.winBy}
+                  {activeRules.pointCap !== null
+                    ? ` · Cap ${activeRules.pointCap}`
+                    : ""}
+                </span>
+                <button
+                  className="text-button"
+                  onClick={() => setRulesOpen(true)}
+                >
+                  <SlidersHorizontal size={16} />
+                  Match rules
+                </button>
               </div>
               <div className="score-teams">
                 {[0, 1].map((team) => (
@@ -922,9 +949,15 @@ export default function Home() {
               )}
             </section>
             <p className="scoring-note">
-              Sets to 25, deciding set to 15. Win by two. Scores save on this
-              device.
+              {rulesSummary(activeRules)}. Scores save on this device.
             </p>
+            {matchInProgress &&
+              JSON.stringify(activeRules) !== JSON.stringify(nextRules) && (
+                <p className="pending-rules" role="status">
+                  Next match: {rulesSummary(nextRules)}. Choose “New match” to
+                  use these rules.
+                </p>
+              )}
           </TabsContent>
         </div>
         <TabsList className="mobile-nav">
@@ -936,6 +969,13 @@ export default function Home() {
           ))}
         </TabsList>
       </Tabs>
+      <footer className="site-footer">
+        <span>
+          <strong>Metanoia</strong> <span className="brand-dot">.</span> by
+          Sheru
+        </span>
+        <span>Rally volleyball workspace</span>
+      </footer>
       <Dialog open={fixtureOpen} onOpenChange={setFixtureOpen}>
         <DialogContent>
           <DialogTitle>Add a fixture</DialogTitle>
@@ -1063,14 +1103,11 @@ export default function Home() {
               </Badge>
               <DialogTitle>{activeDrill.title}</DialogTitle>
               <DialogDescription>{activeDrill.description}</DialogDescription>
-              <ol className="drill-steps">
-                {activeDrill.steps.map((s, i) => (
-                  <li key={s}>
-                    <span>{i + 1}</span>
-                    <p>{s}</p>
-                  </li>
-                ))}
-              </ol>
+              <DrillVisualization
+                key={activeDrill.id}
+                skill={activeDrill.skill}
+                steps={activeDrill.steps}
+              />
               <button
                 className="button dark full"
                 onClick={() => {
@@ -1147,17 +1184,37 @@ export default function Home() {
           )}
         </DialogContent>
       </Dialog>
+      {rulesOpen && (
+        <MatchRulesDialog
+          rules={matchInProgress ? nextRules : activeRules}
+          inProgress={matchInProgress}
+          onClose={() => setRulesOpen(false)}
+          onSave={(rules) => {
+            setNextRules(rules);
+            if (!matchInProgress) {
+              setMatch(freshMatch(rules));
+              setUndo([]);
+            }
+            toast.success(
+              matchInProgress
+                ? "Rules saved for your next match."
+                : "Match rules updated.",
+            );
+          }}
+        />
+      )}
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
         <AlertDialogContent>
           <AlertDialogTitle>Start a new match?</AlertDialogTitle>
           <AlertDialogDescription>
-            This clears the current score and point history.
+            This clears the current score and point history. New rules:{" "}
+            {rulesSummary(nextRules)}.
           </AlertDialogDescription>
           <AlertDialogCancel>Keep current match</AlertDialogCancel>
           <AlertDialogAction
             className="button dark"
             onClick={() => {
-              setMatch(freshMatch());
+              setMatch(freshMatch(nextRules));
               setUndo([]);
             }}
           >

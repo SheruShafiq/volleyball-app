@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rally — Volleyball Team HQ",
-  description: "Your volleyball team, in sync. Plan fixtures, build lineups, track performance, score matches, and train smarter.",
+  title: "Metanoia — Rally Volleyball HQ",
+  description:
+    "Metanoia by Sheru: your volleyball team, in sync. Plan fixtures, build lineups, track performance, score matches, and train smarter.",
+  authors: [{ name: "Sheru" }],
   other: {
     "codex-preview": "development",
   },
