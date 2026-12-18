@@ -28,8 +28,10 @@ npm run build
 - Configurable scorekeeping: set point targets, deciding-set target, sets to win, winning margin, optional point cap, presets, point undo, and reset confirmation. The existing 21-point default is preserved.
 - Rules are snapshotted per match; changes during a match are saved for the next match and never rewrite existing scores.
 - Serving, setting, spiking and blocking tutorials with completion tracking and GSAP-animated, step-by-step movement diagrams; pause, replay, manual navigation and reduced-motion support.
-- Beginner-focused Three.js 5–1 serve-receive walkthrough: six distinct receive arrangements, three highlighted passers, libero replacements, setter routes, ball flight, and four stages (ready, receive, pass, set). Play/pause, step controls, role tracking, and reduced-motion diagrams are included.
-- Receive patterns preserve the S/OH1/MB2/OPP/OH2/MB1 service order while placing players in practical receiving positions. Both outsides and the libero receive; the libero takes the back-row middle’s slot. This is a three-passer teaching variant, not a universal formation. Rotation 1 keeps the outside on the right for the first attack. After serve contact the setter releases; after the pass the hitters transition. Coordinates and timing are illustrative.
+- Mobile-first serve-receive classroom for the **4–2** and **5–1** systems: a top-down SVG court, a system switch, six rotations (swipe the court or tap), and four steps (ready, serve, pass, set) with play/pause and a step scrubber placed right under the court.
+- 4–2: two setters opposite each other (S1 sets rotations 1–3, S2 sets 4–6). The front-row setter is highlighted and runs to the target; the back-row setter passes with the rest of the back row; the libero replaces the back-row middle. Rotations 4–6 mirror 1–3, and the lesson says so.
+- 5–1: the existing three-passer teaching variant (both outsides and the libero pass; the setter hides and releases on the serve).
+- Overlap mode: pick a player to see who they must stay left/right of and in front of/behind before the serve, drawn on the court and written out in plain words. Coordinates and timing are illustrative teaching choices, not universal formations.
 - GSAP screen reveals, score feedback and player movement; reduced-motion support.
 - Mobile bottom navigation, accessible modal controls, and responsive desktop layouts.
 
@@ -41,10 +43,10 @@ The app starts with clearly marked sample fixtures, players and season results. 
 
 - `app/page.tsx`: screens and interactions
 - `app/globals.css`: responsive design and shared theme
-- `app/court.tsx`: Three.js receive court, projected role labels, GSAP player routes and ball trajectories
-- `app/formation.tsx`: guided serve-receive lesson, stages, playback and role explanations
-- `app/lib/formation.ts`: service order, six receive layouts, libero replacement and attack transitions
-- `tests/formation.test.ts`: rotational order, pairings, receive overlap constraints, passers and stage transitions
+- `app/court.tsx`: SVG receive court, GSAP player routes, ball flight, overlap guides and swipe-to-rotate
+- `app/formation.tsx`: 4–2 / 5–1 switch, rotation strip, step scrubber, coaching card and player inspector
+- `app/lib/formation.ts`: both systems' service order, receive layouts, active/resting setter, passers, attack transitions and overlap rules
+- `tests/formation.test.ts`: rotational order, pairings, overlap legality in both systems, 4–2 setter handoff and mirroring, passers and stage transitions
 - `app/drill-visualization.tsx`: animated training diagrams and step playback
 - `app/match-rules.tsx`: house-rule editor
 - `app/lib/match.ts`: scoring rules, validation and pure state transitions
