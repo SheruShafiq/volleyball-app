@@ -2,6 +2,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import Link from "next/link";
+import { track } from "@/lib/analytics";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -343,6 +344,11 @@ export default function Home() {
     setUndo([...undo, match]);
     const next = awardPoint(match, team);
     setMatch(next);
+    track("score_point", { team: team === 0 ? "home" : "away" });
+    if (next.winner !== null)
+      track("match_complete", { sets: next.history.length, won: next.winner === 0 });
+    else if (next.history.length > match.history.length)
+      track("set_complete", { set: next.history.length });
     if (next.history.length > match.history.length)
       toast.success(
         next.winner !== null
@@ -400,7 +406,14 @@ export default function Home() {
   return (
     <div className="app-shell" ref={main}>
       <Toaster position="top-center" />
-      <Tabs value={tab} onValueChange={setTab} className="app-tabs">
+      <Tabs
+        value={tab}
+        onValueChange={(t) => {
+          setTab(t);
+          track("tab_view", { tab: t });
+        }}
+        className="app-tabs"
+      >
         <header className="topbar">
           <Link className="brand" href="/" aria-label="Metanoia by Sheru home">
             <Volleyball />
@@ -923,6 +936,7 @@ export default function Home() {
                   onClick={() => {
                     setMatch(undo[undo.length - 1]);
                     setUndo(undo.slice(0, -1));
+                    track("score_undo");
                   }}
                 >
                   <RotateCcw size={16} />
@@ -999,6 +1013,7 @@ export default function Home() {
                 },
               ]);
               setFixtureOpen(false);
+              track("fixture_add");
               toast.success("Fixture added to your calendar.");
             }}
           >
@@ -1082,6 +1097,7 @@ export default function Home() {
             disabled={lineup.length !== 6}
             onClick={() => {
               setLineupOpen(false);
+              track("lineup_confirm");
               toast.success("Starting six is ready.");
             }}
           >
@@ -1113,6 +1129,11 @@ export default function Home() {
                 onClick={() => {
                   if (!completed.includes(activeDrill.id))
                     setCompleted([...completed, activeDrill.id]);
+                  track("drill_complete", {
+                    drill: activeDrill.id,
+                    skill: activeDrill.skill,
+                    repeat: completed.includes(activeDrill.id),
+                  });
                   setActiveDrill(null);
                   toast.success("Drill completed. One rep closer.");
                 }}
@@ -1216,6 +1237,7 @@ export default function Home() {
             onClick={() => {
               setMatch(freshMatch(nextRules));
               setUndo([]);
+              track("match_new");
             }}
           >
             Start new match

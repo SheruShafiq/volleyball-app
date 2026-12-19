@@ -10,6 +10,7 @@ import {
   SkipForward,
 } from "lucide-react";
 import Court from "./court";
+import { track } from "@/lib/analytics";
 import {
   activeSetterFor,
   examplePasserFor,
@@ -158,6 +159,7 @@ export default function Formation() {
 
   function chooseSystem(next: SystemId) {
     if (next === system) return;
+    track("formation_system", { system: next });
     setSystem(next);
     setSelected(activeSetterFor(rotation, next).id);
     setPhase(0);
@@ -170,6 +172,7 @@ export default function Formation() {
   }
   function chooseRotation(r: number) {
     const next = ((r % 6) + 6) % 6;
+    track("formation_rotation", { system, rotation: next + 1 });
     setRotation(next);
     setPhase(0);
     setPlaying(false);
@@ -182,6 +185,7 @@ export default function Formation() {
   }
   function togglePlay() {
     if (playing) return setPlaying(false);
+    track("formation_play", { system, rotation: rotation + 1 });
     if (phase === 3 || reduced) setPhase(0);
     setReplay((n) => n + 1);
     if (!reduced) setPlaying(true);

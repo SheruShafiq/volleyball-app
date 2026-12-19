@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import Telemetry from "./telemetry";
 
 export const metadata: Metadata = {
   title: "Rally",
@@ -21,7 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <Telemetry />
+      </body>
     </html>
   );
 }
