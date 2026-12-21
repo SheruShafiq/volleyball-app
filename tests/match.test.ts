@@ -6,7 +6,7 @@ import {
   defaultRules,
   targetFor,
   validateRules,
-} from "../app/lib/match.ts";
+} from "../src/lib/match.ts";
 test("ordinary point increments only scoring team", () => {
   assert.deepEqual(awardPoint(freshMatch(), 0).points, [1, 0]);
 });
