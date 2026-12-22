@@ -7,7 +7,7 @@ import {
   phasePosition,
   attackPosition,
   settingTarget,
-} from "../app/lib/formation.ts";
+} from "../src/lib/formation.ts";
 test("setter follows clockwise sequence from zone 1", () => {
   assert.deepEqual(
     [0, 1, 2, 3, 4, 5, 6].map((r) => zoneFor(1, r)),
@@ -137,7 +137,7 @@ import {
   examplePasserFor,
   exampleHitterFor,
   setterRouteControl,
-} from "../app/lib/formation.ts";
+} from "../src/lib/formation.ts";
 
 test("4–2: setters, outsides and middles stay opposite in every rotation", () => {
   for (let r = 0; r < 6; r++) {
